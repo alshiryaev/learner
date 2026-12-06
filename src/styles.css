@@ -1,0 +1,95 @@
+:root {
+  --accent: #6366f1;
+  --text: #1e2235;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --track: #f3f4f6;
+  --card: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  color: var(--text);
+  background: #fafafa;
+  -webkit-font-smoothing: antialiased;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 0.8rem;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--text);
+}
+
+input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+button {
+  border: 0;
+  border-radius: 0.55rem;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--muted);
+  padding: 0.5rem 0.7rem;
+}
+
+button.ghost:hover {
+  color: var(--text);
+  background: var(--track);
+}
+
+button.ghost.danger:hover {
+  color: #dc2626;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.empty {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  text-align: center;
+}

@@ -1,0 +1,10 @@
+@if (store.activeTimer(); as timer) {
+  <div class="floating" [style.left.px]="left()" [style.top.px]="top()">
+    <div class="handle" (pointerdown)="startDrag($event)" title="Перетащите, чтобы переместить">
+      <span class="dot" [style.background]="timer.task.color"></span>
+      <span class="name">{{ timer.task.name }}</span>
+      <span class="time">{{ formatElapsed(timer.elapsedMs) }}</span>
+    </div>
+    <button type="button" class="stop" (click)="store.stopTimer()">Стоп</button>
+  </div>
+}

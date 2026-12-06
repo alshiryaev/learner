@@ -1,0 +1,176 @@
+<section class="add-task card">
+  <h2>Новая задача</h2>
+  <form (ngSubmit)="addTask()">
+    <input
+      type="text"
+      name="taskName"
+      [(ngModel)]="newName"
+      placeholder="Например: Чтение"
+      required
+      maxlength="80"
+    />
+    <div class="target-field">
+      <input
+        type="number"
+        name="taskTarget"
+        [(ngModel)]="newTarget"
+        min="1"
+        max="1440"
+        required
+      />
+      <span>мин / день</span>
+    </div>
+    <button type="submit" [disabled]="!newName().trim() || newTarget() < 1">Добавить</button>
+  </form>
+</section>
+
+@if (hasTasks()) {
+  <div class="task-list">
+    @for (task of store.tasks(); track task.id) {
+      @let doneToday = store.minutesFor(task.id, today);
+      @let timer = store.activeTimer();
+      @let isRunning = timer?.task.id === task.id;
+      @let streak = streakOf(task);
+      <article class="card task-card" [class.running]="isRunning">
+        <header>
+          <span class="dot" [style.background]="task.color"></span>
+          <h3>{{ task.name }}</h3>
+          <span class="target">цель {{ formatMinutes(task.targetMinutes) }}/день</span>
+          <button type="button" class="ghost" title="Изменить задачу" (click)="startEdit(task)">
+            ✎
+          </button>
+          <button
+            type="button"
+            class="ghost danger"
+            title="Удалить задачу"
+            (click)="confirmDeleteTask(task.name) && store.deleteTask(task.id)"
+          >
+            ✕
+          </button>
+        </header>
+
+        @if (editTaskId() === task.id) {
+          <form class="edit-form" (ngSubmit)="saveEdit(task.id)">
+            <input
+              type="text"
+              name="editName"
+              [(ngModel)]="editName"
+              maxlength="80"
+              required
+            />
+            <div class="target-field">
+              <input
+                type="number"
+                name="editTarget"
+                [(ngModel)]="editTarget"
+                min="1"
+                max="1440"
+                required
+              />
+              <span>мин / день</span>
+            </div>
+            <div class="palette">
+              @for (c of colors; track c) {
+                <button
+                  type="button"
+                  class="swatch"
+                  [class.selected]="editColor() === c"
+                  [style.background]="c"
+                  [attr.aria-label]="'Цвет ' + c"
+                  (click)="editColor.set(c)"
+                ></button>
+              }
+            </div>
+            <div class="edit-actions">
+              <button type="submit" [disabled]="!editName().trim() || editTarget() < 1">
+                Сохранить
+              </button>
+              <button type="button" class="ghost" (click)="editTaskId.set(null)">Отмена</button>
+            </div>
+          </form>
+        } @else {
+          <div class="progress-row">
+            <div class="progress">
+              <div
+                class="fill"
+                [class.complete]="doneToday >= task.targetMinutes"
+                [style.width.%]="progressPercent(doneToday, task.targetMinutes)"
+                [style.background]="task.color"
+              ></div>
+            </div>
+            <span class="progress-text">
+              Сегодня: <strong>{{ formatMinutes(doneToday) }}</strong>
+              @if (doneToday >= task.targetMinutes) {
+                <span class="badge">цель выполнена</span>
+              }
+              @if (streak.current > 0) {
+                <span class="streak">Серия: {{ streak.current }} {{ pluralDays(streak.current) }}</span>
+              }
+            </span>
+          </div>
+
+          <div class="actions">
+            <button
+              type="button"
+              class="timer-btn"
+              [class.stop]="isRunning"
+              [style.background]="isRunning ? undefined : task.color"
+              [disabled]="!isRunning && timer !== null"
+              (click)="toggleTimer(task.id)"
+            >
+              @if (isRunning) {
+                ■ {{ formatElapsed(timer.elapsedMs) }} — Стоп
+              } @else {
+                ▶ Старт
+              }
+            </button>
+            <button type="button" class="ghost" (click)="openManual(task.id)">+ Минуты</button>
+          </div>
+
+          @if (!isRunning && timer !== null) {
+            <p class="hint">Сначала остановите таймер «{{ timer.task.name }}»</p>
+          }
+
+          @if (manualTaskId() === task.id) {
+            <form class="manual" (ngSubmit)="addManual(task.id)">
+              <label>
+                Минут
+                <input
+                  type="number"
+                  name="manualMinutes"
+                  [(ngModel)]="manualMinutes"
+                  min="1"
+                  max="1440"
+                  required
+                />
+              </label>
+              <label>
+                Дата
+                <input type="date" name="manualDate" [(ngModel)]="manualDate" [max]="today" required />
+              </label>
+              <button type="submit" [disabled]="manualMinutes() < 1 || !manualDate()">
+                Записать
+              </button>
+            </form>
+          }
+
+          @let recent = recentFor(task.id);
+          @if (recent.length) {
+            <ul class="entries">
+              @for (entry of recent; track entry.id) {
+                <li>
+                  <span>{{ entry.date | date: 'dd.MM.yyyy' }} — {{ formatMinutes(entry.minutes) }}</span>
+                  <button type="button" class="ghost danger" (click)="store.deleteEntry(entry.id)">
+                    ✕
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </article>
+    }
+  </div>
+} @else {
+  <p class="empty">Пока нет задач. Создайте первую — например, «Чтение» с целью 10 минут в день.</p>
+}

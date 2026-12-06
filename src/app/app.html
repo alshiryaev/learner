@@ -1,0 +1,29 @@
+<div class="page">
+  <header>
+    <div class="brand">
+      <span class="logo">◷</span>
+      <div>
+        <h1>Трекер времени</h1>
+        <p>Отслеживайте время на задачи и достигайте дневных целей</p>
+      </div>
+    </div>
+    <nav>
+      <button type="button" [class.active]="tab() === 'tracker'" (click)="tab.set('tracker')">
+        Трекер
+      </button>
+      <button type="button" [class.active]="tab() === 'stats'" (click)="tab.set('stats')">
+        Статистика
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    @if (tab() === 'tracker') {
+      <app-tracker />
+    } @else {
+      <app-stats />
+    }
+  </main>
+
+  <app-floating-timer />
+</div>

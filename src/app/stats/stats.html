@@ -1,0 +1,145 @@
+<section class="card">
+  <div class="head">
+    <h2>Статистика</h2>
+    <div class="period-btns">
+      @for (p of periods; track p.kind) {
+        <button type="button" [class.active]="kind() === p.kind" (click)="setKind(p.kind)">
+          {{ p.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (kind() === 'custom') {
+    <div class="custom-range">
+      <input type="date" name="from" [(ngModel)]="customFrom" />
+      <span>—</span>
+      <input type="date" name="to" [(ngModel)]="customTo" />
+    </div>
+  }
+
+  @if (store.tasks().length === 0) {
+    <p class="empty">Статистики пока нет — сначала добавьте задачу на вкладке «Трекер».</p>
+  } @else if (!hasData()) {
+    <p class="empty">Записей за выбранный период нет. Запустите таймер или добавьте минуты вручную.</p>
+  } @else {
+    <div class="summary">
+      <div class="stat">
+        <span class="value">{{ formatMinutes(summary().total) }}</span>
+        <span class="label">всего за период</span>
+      </div>
+      <div class="stat">
+        <span class="value">{{ formatMinutes(Math.round(summary().avg)) }}</span>
+        <span class="label">в среднем в день</span>
+      </div>
+      <div class="stat">
+        <span class="value">{{ summary().metDays }} / {{ summary().trackedDays }}</span>
+        <span class="label">дней цель выполнена</span>
+      </div>
+      <div class="stat">
+        <span class="value">
+          @if (summary().best; as best) {
+            {{ best.label }} · {{ formatMinutes(best.total) }}
+          } @else {
+            —
+          }
+        </span>
+        <span class="label">лучший день</span>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg
+        [attr.viewBox]="'0 0 ' + chart().W + ' ' + chart().Htotal"
+        preserveAspectRatio="xMinYMid meet"
+      >
+        @for (v of gridLines(); track v) {
+          <line
+            class="grid"
+            [attr.x1]="chart().ML"
+            [attr.x2]="chart().W - 8"
+            [attr.y1]="chart().y(v)"
+            [attr.y2]="chart().y(v)"
+          />
+          <text class="axis" [attr.x]="chart().ML - 6" [attr.y]="chart().y(v) + 3" text-anchor="end">
+            {{ v }}
+          </text>
+        }
+
+        @for (d of chart().days; track d.day; let i = $index) {
+          @let x = barX(i);
+          <g>
+            @if (d.day === todayKey()) {              <rect
+                class="today-bg"
+                [attr.x]="x - 5"
+                [attr.y]="chart().MT - 4"
+                [attr.width]="chart().barW + 10"
+                [attr.height]="chart().H + 8"
+                rx="4"
+              />
+            }
+            @for (seg of d.segments; track seg.color) {
+              <rect
+                [attr.x]="x"
+                [attr.y]="chart().y(seg.to)"
+                [attr.width]="chart().barW"
+                [attr.height]="chart().y(seg.from) - chart().y(seg.to)"
+                [attr.fill]="seg.color"
+              />
+            }
+            @if (d.target > 0) {
+              <line
+                class="target-line"
+                [class.met]="d.total >= d.target"
+                [attr.x1]="x - 4"
+                [attr.x2]="x + chart().barW + 4"
+                [attr.y1]="chart().y(d.target)"
+                [attr.y2]="chart().y(d.target)"
+              />
+            }
+            @if (d.total > 0) {
+              <text class="axis bar-value" [attr.x]="x + chart().barW / 2" [attr.y]="chart().y(d.total) - 5" text-anchor="middle">
+                {{ d.total }}
+              </text>
+            }
+            <text class="axis" [attr.x]="x + chart().barW / 2" [attr.y]="chart().Htotal - 8" text-anchor="middle">
+              {{ d.label }}
+            </text>
+          </g>
+        }
+      </svg>
+    </div>
+    <p class="legend-hint">Пунктир — дневная цель, мин</p>
+
+    @if (taskTotals().length) {
+      <table>
+        <thead>
+          <tr>
+            <th>Задача</th>
+            <th>Всего</th>
+            <th>Среднее/день</th>
+            <th>Дней цель выполнена</th>
+            <th>Серия</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of taskTotals(); track t.task.id) {
+            <tr>
+              <td><span class="dot" [style.background]="t.task.color"></span>{{ t.task.name }}</td>
+              <td>{{ formatMinutes(t.total) }}</td>
+              <td>{{ formatMinutes(t.days ? Math.round(t.total / t.days) : 0) }}</td>
+              <td>{{ t.met }} из {{ t.days }}</td>
+              <td>
+                @if (t.bestStreak > 0) {
+                  {{ t.streak }} {{ streakWord(t.streak) }} · рекорд {{ t.bestStreak }}
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>
